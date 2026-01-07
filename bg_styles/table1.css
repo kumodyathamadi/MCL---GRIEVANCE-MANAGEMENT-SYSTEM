@@ -1,0 +1,65 @@
+/*
+To change this license header, choose License Headers in Project Properties.
+To change this template file, choose Tools | Templates
+and open the template in the editor.
+*/
+/* 
+    Created on : Aug 18, 2016, 4:57:41 PM
+    Author     : ASUS
+*/
+
+@media 
+only screen and (max-width: 760px),
+(min-device-width: 768px) and (max-device-width: 1024px)  {
+
+	/* Force table to not be like tables anymore */
+	table, thead, tbody, th, td, tr { 
+		display: block; 
+                
+	}
+	
+	/* Hide table headers (but not display: none;, for accessibility) */
+	thead tr { 
+		position: absolute;
+		top: -9999px;
+		left: -9999px;
+	}
+	
+	tr { border: 1px solid #ccc; }
+	
+	.td1 { 
+		/* Behave  like a "row" */
+		border: none;
+		border-bottom: 1px solid #eee; 
+		position: relative;
+		padding-left: 50%; 
+	}
+	
+	.td1:before { 
+		/* Now like a table header */
+		position: absolute;
+		/* Top/left values mimic padding */
+		top: 6px;
+		left: 6px;
+		width: 45%; 
+		padding-right: 10px; 
+		white-space: nowrap;
+	}
+	
+	/*
+	Label the data
+	*/
+	.td1:nth-of-type(1):before { content: "Style Name"; }
+        .td1:nth-of-type(2):before { content: "Quantity"; }
+	.td1:nth-of-type(2):before { content: "H1"; }
+	.td1:nth-of-type(3):before { content: "H2"; }
+	.td1:nth-of-type(4):before { content: "H3"; }
+	.td1:nth-of-type(5):before { content: "H4"; }
+	.td1:nth-of-type(6):before { content: "H5"; }
+	.td1:nth-of-type(7):before { content: "H6"; }
+	.td1:nth-of-type(8):before { content: "H7"; }
+	.td1:nth-of-type(9):before { content: "H8"; }
+	.td1:nth-of-type(10):before { content: "H9"; }
+        .td1:nth-of-type(11):before { content: "OTHER"; }
+        .td1:nth-of-type(12):before { content: "TOTAL"; }
+}

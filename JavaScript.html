@@ -1,0 +1,105 @@
+﻿<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+    <title></title>
+    <style type="text/css">
+        body
+        {
+            font-family: Arial;
+            font-size: 10pt;
+        }
+        #password_strength
+        {
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <input type="text" id="txtPassword" onkeyup="CheckPasswordStrength(this.value)" />
+    <span id="password_strength"></span>
+    
+       <button type="button" id="delete_button"  onclick="button_check()" style="width: 100px;" class="btn btn-google btn-success btn-sm">Button</button>
+                              
+    
+    
+    
+    
+    <script type="text/javascript">
+        function CheckPasswordStrength(password) {
+            var password_strength = document.getElementById("password_strength");
+
+            //TextBox left blank.
+            if (password.length == 0) {
+                password_strength.innerHTML = "";
+                return;
+            }
+
+            //Regular Expressions.
+            var regex = new Array();
+            regex.push("[A-Z]"); //Uppercase Alphabet.
+            regex.push("[a-z]"); //Lowercase Alphabet.
+            regex.push("[0-9]"); //Digit.
+            regex.push("[$@$!%*#?&]"); //Special Character.
+
+            var passed = 0;
+
+            //Validate for each Regular Expression.
+            for (var i = 0; i < regex.length; i++) {
+                if (new RegExp(regex[i]).test(password)) {
+                    passed++;
+                }
+            }
+
+            //Validate for length of Password.
+            if (passed > 2 && password.length > 8) {
+                passed++;
+            }
+
+            //Display status.
+            var color = "";
+            var strength = "";
+            switch (passed) {
+                case 0:
+                case 1:
+                    strength = "Weak";
+                    color = "red";
+                    break;
+                case 2:
+                    strength = "Good";
+                    color = "darkorange";
+                    break;
+                case 3:
+                case 4:
+                    strength = "Strong";
+                    color = "green";
+                    break;
+                case 5:
+                    strength = "Very Strong";
+                    color = "darkgreen";
+                    break;
+            }
+            password_strength.innerHTML = strength;
+            password_strength.style.color = color;
+        }
+        
+        
+        
+        function button_check(){
+            // var sd_strenth = $("#password_strength").val();
+            var sd_strenth = document.getElementById("password_strength").innerHTML;
+       
+            if(sd_strenth=='Strong' || sd_strenth=='Very Strong'){
+                alert("Hoda putha");
+            }else if(sd_strenth=='Good'){
+                   alert("Tikak Hodai");
+            }else if(sd_strenth=='Weak' || sd_strenth==''){
+                   alert("Madi Huththo");
+            }
+            
+            
+        }
+        
+        
+    </script>
+</body>
+</html>

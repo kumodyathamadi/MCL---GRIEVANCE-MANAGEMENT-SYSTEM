@@ -1,0 +1,340 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<StiSerializer type="Flex" version="1.02" application="StiReport">
+  <Dictionary isKey="true" type="Dictionary" Ref="1">
+    <Databases count="1" isList="true">
+      <mysql isKey="true" type="Stimulsoft.Report.Dictionary.StiMySqlDatabase" Ref="2">
+        <Alias>mysql</Alias>
+        <ConnectionStringEncrypted/>
+        <Name>mysql</Name>
+      </mysql>
+    </Databases>
+    <DataSources count="2" isList="true">
+      <Data isKey="true" type="Stimulsoft.Report.Dictionary.StiMySqlSource" Ref="3">
+        <Alias>Data</Alias>
+        <Columns count="2" isList="true">
+          <value>barcode,System.String</value>
+          <value>assmpl_count,System.String</value>
+        </Columns>
+        <CommandTimeout>30</CommandTimeout>
+        <Dictionary isRef="1"/>
+        <Name>Data</Name>
+        <NameInSource>mysql</NameInSource>
+        <Parameters count="0" isList="true"/>
+        <SqlCommand>SELECT
+{barcode} as barcode</SqlCommand>
+      </Data>
+      <Details_1 isKey="true" type="Stimulsoft.Report.Dictionary.StiMySqlSource" Ref="4">
+        <Alias>Details_1</Alias>
+        <Columns count="11" isList="true">
+          <value>id,System.Int32</value>
+          <value>barcode,System.String</value>
+          <value>strBuyerName,System.String</value>
+          <value>strBuyerDepartmentName,System.Byte[]</value>
+          <value>location,System.String</value>
+          <value>strSeasonName,System.String</value>
+          <value>sample_qty,System.Decimal</value>
+          <value>style,System.String</value>
+          <value>smpl_type,System.String</value>
+          <value>item_type,System.String</value>
+          <value>box_no,System.String</value>
+        </Columns>
+        <CommandTimeout>30</CommandTimeout>
+        <Dictionary isRef="1"/>
+        <Name>Details_1</Name>
+        <NameInSource>mysql</NameInSource>
+        <Parameters count="0" isList="true"/>
+        <SqlCommand>SELECT DISTINCT
+sts.tbl_smpl_old_lib.id,
+sts.tbl_smpl_old_lib.barcode,
+crm.tblmasbuyer.strBuyerName,
+crm.tblmasbuyerdepartment.strBuyerDepartmentName,
+sts.tbl_smpl_old_lib.location,
+crm.tblmasseason.strSeasonName,
+sts.tbl_smpl_old_lib.sample_qty,
+sts.tbl_smpl_old_lib.style,
+sts.tbl_smpl_old_lib.smpl_type,
+sts.tbl_smpl_old_lib.item_type,
+sts.tbl_smpl_old_lib.box_no
+FROM
+sts.tbl_smpl_old_lib
+INNER JOIN crm.tblmasbuyer ON sts.tbl_smpl_old_lib.int_buyer = crm.tblmasbuyer.intBuyerId
+INNER JOIN crm.tblmasbuyerdepartment ON sts.tbl_smpl_old_lib.department = crm.tblmasbuyerdepartment.intBuyerDepartmentId
+INNER JOIN crm.tblmasseason ON sts.tbl_smpl_old_lib.seasion = crm.tblmasseason.intSeasonId
+WHERE
+sts.tbl_smpl_old_lib.barcode ={barcode}
+GROUP BY
+sts.tbl_smpl_old_lib.id</SqlCommand>
+      </Details_1>
+    </DataSources>
+    <Relations count="0" isList="true"/>
+    <Report isRef="0"/>
+    <Variables count="0" isList="true"/>
+  </Dictionary>
+  <EngineVersion>EngineV2</EngineVersion>
+  <GlobalizationStrings count="0" isList="true"/>
+  <MetaTags count="0" isList="true"/>
+  <Pages count="1" isList="true">
+    <Page1 isKey="true" type="Page" Ref="5">
+      <Border>None;Black;2;Solid;False;4;Black</Border>
+      <Brush>Transparent</Brush>
+      <Components count="14" isList="true">
+        <Panel4 isKey="true" type="Stimulsoft.Report.Components.StiPanel" Ref="6">
+          <Border>All;Black;1;Solid;False;4;Black</Border>
+          <Brush>Transparent</Brush>
+          <ClientRectangle>0,0,5.4,1</ClientRectangle>
+          <Components count="1" isList="true">
+            <BarCode2 isKey="true" type="Stimulsoft.Report.BarCodes.StiBarCode" Ref="7">
+              <AutoScale>True</AutoScale>
+              <BackColor>White</BackColor>
+              <BarCodeType isKey="true" type="Stimulsoft.Report.BarCodes.StiCode128aBarCodeType" Ref="8"/>
+              <ClientRectangle>0.2,0.2,5,0.8</ClientRectangle>
+              <Code>{Details_1.barcode}</Code>
+              <Conditions count="0" isList="true"/>
+              <Font>Arial,6,Bold,Pixel</Font>
+              <ForeColor>Black</ForeColor>
+              <Guid>b1ac6d4569af37916ddbcf084995882f</Guid>
+              <Name>BarCode2</Name>
+              <Page isRef="5"/>
+              <Parent isRef="6"/>
+            </BarCode2>
+          </Components>
+          <Conditions count="0" isList="true"/>
+          <Guid>b91a0d0e6eb66c781966cf084995847c</Guid>
+          <Name>Panel4</Name>
+          <Page isRef="5"/>
+          <Parent isRef="5"/>
+        </Panel4>
+        <Text7 isKey="true" type="Text" Ref="9">
+          <Brush>Transparent</Brush>
+          <CanBreak>True</CanBreak>
+          <ClientRectangle>0,1.2,0.8,0.4</ClientRectangle>
+          <Conditions count="0" isList="true"/>
+          <Font>Arial,6,Bold</Font>
+          <Guid>f909a01b578add057261cf0a7e059c81</Guid>
+          <Margins>0,0,0,0</Margins>
+          <Name>Text7</Name>
+          <Page isRef="5"/>
+          <Parent isRef="5"/>
+          <Text>Buyer :</Text>
+          <TextBrush>[0:0:0]</TextBrush>
+          <Type>Expression</Type>
+          <VertAlignment>Center</VertAlignment>
+        </Text7>
+        <Text1 isKey="true" type="Text" Ref="10">
+          <Brush>Transparent</Brush>
+          <CanBreak>True</CanBreak>
+          <ClientRectangle>1,1.2,4.4,0.4</ClientRectangle>
+          <Conditions count="0" isList="true"/>
+          <Font>Arial,6,Bold</Font>
+          <Guid>79fe68523fd6b8013aaacf0a7e054941</Guid>
+          <Margins>0,0,0,0</Margins>
+          <Name>Text1</Name>
+          <Page isRef="5"/>
+          <Parent isRef="5"/>
+          <Text>{Details_1.strBuyerName}</Text>
+          <TextBrush>[0:0:0]</TextBrush>
+          <Type>DataColumn</Type>
+          <VertAlignment>Center</VertAlignment>
+        </Text1>
+        <Text8 isKey="true" type="Text" Ref="11">
+          <Brush>Transparent</Brush>
+          <CanBreak>True</CanBreak>
+          <ClientRectangle>0,1.6,0.8,0.4</ClientRectangle>
+          <Conditions count="0" isList="true"/>
+          <Font>Arial,6,Bold</Font>
+          <Guid>3e174c376c904641a4b6cf0e22b4bafe</Guid>
+          <Margins>0,0,0,0</Margins>
+          <Name>Text8</Name>
+          <Page isRef="5"/>
+          <Parent isRef="5"/>
+          <Text>Dept:</Text>
+          <TextBrush>[0:0:0]</TextBrush>
+          <Type>Expression</Type>
+          <VertAlignment>Center</VertAlignment>
+        </Text8>
+        <Text9 isKey="true" type="Text" Ref="12">
+          <Brush>Transparent</Brush>
+          <CanBreak>True</CanBreak>
+          <ClientRectangle>1,1.6,4.4,0.4</ClientRectangle>
+          <Conditions count="0" isList="true"/>
+          <Font>Arial,6,Bold</Font>
+          <Guid>f5c3da752b676e17aad1cf0f0a70bf91</Guid>
+          <Margins>0,0,0,0</Margins>
+          <Name>Text9</Name>
+          <Page isRef="5"/>
+          <Parent isRef="5"/>
+          <Text>{Details_1.strBuyerDepartmentName}</Text>
+          <TextBrush>[0:0:0]</TextBrush>
+          <Type>DataColumn</Type>
+          <VertAlignment>Center</VertAlignment>
+        </Text9>
+        <Text10 isKey="true" type="Text" Ref="13">
+          <Brush>Transparent</Brush>
+          <CanBreak>True</CanBreak>
+          <ClientRectangle>0,2,1,0.4</ClientRectangle>
+          <Conditions count="0" isList="true"/>
+          <Font>Arial,6,Bold</Font>
+          <Guid>17bfa0dc6c5e51855e66cf116f381041</Guid>
+          <Margins>0,0,0,0</Margins>
+          <Name>Text10</Name>
+          <Page isRef="5"/>
+          <Parent isRef="5"/>
+          <Text>Seasion :</Text>
+          <TextBrush>[0:0:0]</TextBrush>
+          <Type>Expression</Type>
+          <VertAlignment>Center</VertAlignment>
+        </Text10>
+        <Text11 isKey="true" type="Text" Ref="14">
+          <Brush>Transparent</Brush>
+          <CanBreak>True</CanBreak>
+          <ClientRectangle>1,2,4.4,0.4</ClientRectangle>
+          <Conditions count="0" isList="true"/>
+          <Font>Arial,6,Bold</Font>
+          <Guid>34d15dcdb0e43add9b54cf11eccebb5a</Guid>
+          <Margins>0,0,0,0</Margins>
+          <Name>Text11</Name>
+          <Page isRef="5"/>
+          <Parent isRef="5"/>
+          <Text>{Details_1.strSeasonName}</Text>
+          <TextBrush>[0:0:0]</TextBrush>
+          <Type>DataColumn</Type>
+          <VertAlignment>Center</VertAlignment>
+        </Text11>
+        <Text14 isKey="true" type="Text" Ref="15">
+          <Brush>Transparent</Brush>
+          <CanBreak>True</CanBreak>
+          <ClientRectangle>0,2.4,0.8,0.4</ClientRectangle>
+          <Conditions count="0" isList="true"/>
+          <Font>Arial,6,Bold</Font>
+          <Guid>cd90bce64e1856d078c5cf14094c7f8a</Guid>
+          <Margins>0,0,0,0</Margins>
+          <Name>Text14</Name>
+          <Page isRef="5"/>
+          <Parent isRef="5"/>
+          <Text>Style :</Text>
+          <TextBrush>[0:0:0]</TextBrush>
+          <Type>Expression</Type>
+          <VertAlignment>Center</VertAlignment>
+        </Text14>
+        <Text15 isKey="true" type="Text" Ref="16">
+          <Brush>Transparent</Brush>
+          <CanBreak>True</CanBreak>
+          <ClientRectangle>1,2.4,4.4,0.4</ClientRectangle>
+          <Conditions count="0" isList="true"/>
+          <Font>Arial,6,Bold</Font>
+          <Guid>a668d9ceafe12455e76fcf1473740f78</Guid>
+          <Margins>0,0,0,0</Margins>
+          <Name>Text15</Name>
+          <Page isRef="5"/>
+          <Parent isRef="5"/>
+          <Text>{Details_1.style}</Text>
+          <TextBrush>[0:0:0]</TextBrush>
+          <Type>DataColumn</Type>
+          <VertAlignment>Center</VertAlignment>
+        </Text15>
+        <Text17 isKey="true" type="Text" Ref="17">
+          <Brush>Transparent</Brush>
+          <CanBreak>True</CanBreak>
+          <ClientRectangle>0,2.8,1,0.4</ClientRectangle>
+          <Conditions count="0" isList="true"/>
+          <Font>Arial,6,Bold</Font>
+          <Guid>0e24e1c7069251b248d7cf1516c7e1ae</Guid>
+          <Margins>0,0,0,0</Margins>
+          <Name>Text17</Name>
+          <Page isRef="5"/>
+          <Parent isRef="5"/>
+          <Text>TYPE :</Text>
+          <TextBrush>[0:0:0]</TextBrush>
+          <Type>Expression</Type>
+          <VertAlignment>Center</VertAlignment>
+        </Text17>
+        <Text23 isKey="true" type="Text" Ref="18">
+          <Brush>Transparent</Brush>
+          <CanBreak>True</CanBreak>
+          <ClientRectangle>1,2.8,4.4,0.4</ClientRectangle>
+          <Conditions count="0" isList="true"/>
+          <Font>Arial,6,Bold</Font>
+          <Guid>41f9e80aca681ee0a25ccf156252cb96</Guid>
+          <Margins>0,0,0,0</Margins>
+          <Name>Text23</Name>
+          <Page isRef="5"/>
+          <Parent isRef="5"/>
+          <Text>{Details_1.item_type}</Text>
+          <TextBrush>[0:0:0]</TextBrush>
+          <Type>DataColumn</Type>
+          <VertAlignment>Center</VertAlignment>
+        </Text23>
+        <Text24 isKey="true" type="Text" Ref="19">
+          <Brush>Transparent</Brush>
+          <CanBreak>True</CanBreak>
+          <ClientRectangle>3.4,3.4,2.8,0.4</ClientRectangle>
+          <Conditions count="0" isList="true"/>
+          <Font>Arial,6,Bold</Font>
+          <Guid>bc16510c61bdf09ccfd9f18b702ab2b2</Guid>
+          <Margins>0,0,0,0</Margins>
+          <Name>Text24</Name>
+          <Page isRef="5"/>
+          <Parent isRef="5"/>
+          <Text>MIAMI CLOTHING (PVT)LTD.</Text>
+          <TextBrush>[0:0:0]</TextBrush>
+          <Type>Expression</Type>
+          <VertAlignment>Center</VertAlignment>
+        </Text24>
+        <Text3 isKey="true" type="Text" Ref="20">
+          <Brush>Transparent</Brush>
+          <CanBreak>True</CanBreak>
+          <ClientRectangle>-0.8,-0.8,0.8,0.2</ClientRectangle>
+          <Conditions count="0" isList="true"/>
+          <Font>Arial,4,Bold</Font>
+          <Guid>a2eaef6c740244ab6d3c68133a8aea26</Guid>
+          <Margins>0,0,0,0</Margins>
+          <Name>Text3</Name>
+          <Page isRef="5"/>
+          <Parent isRef="5"/>
+          <Text>BOX NO :</Text>
+          <TextBrush>[0:0:0]</TextBrush>
+          <Type>Expression</Type>
+          <VertAlignment>Center</VertAlignment>
+        </Text3>
+        <Text4 isKey="true" type="Text" Ref="21">
+          <Brush>Transparent</Brush>
+          <CanBreak>True</CanBreak>
+          <ClientRectangle>0.2,-0.8,4,0.2</ClientRectangle>
+          <Conditions count="0" isList="true"/>
+          <Font>Arial,4,Bold</Font>
+          <Guid>bc3761ac97ce0940bced6813f88ae776</Guid>
+          <Margins>0,0,0,0</Margins>
+          <Name>Text4</Name>
+          <Page isRef="5"/>
+          <Parent isRef="5"/>
+          <Text>{Details_1.box_no}</Text>
+          <TextBrush>[0:0:0]</TextBrush>
+          <Type>DataColumn</Type>
+          <VertAlignment>Center</VertAlignment>
+        </Text4>
+      </Components>
+      <Conditions count="0" isList="true"/>
+      <Guid>5f1389507e4bf8ea11cfcf07dd5b5920</Guid>
+      <Margins>1,1,1,1</Margins>
+      <Name>Page1</Name>
+      <PageHeight>5</PageHeight>
+      <PageWidth>7.5</PageWidth>
+      <Report isRef="0"/>
+      <Watermark isKey="true" type="Stimulsoft.Report.Components.StiWatermark" Ref="22">
+        <Font>Arial,100</Font>
+        <TextBrush>[50:0:0:0]</TextBrush>
+      </Watermark>
+    </Page1>
+  </Pages>
+  <PrinterSettings isKey="true" type="Stimulsoft.Report.Print.StiPrinterSettings" Ref="23"/>
+  <ReportAlias>Report</ReportAlias>
+  <ReportChanged>06/13/2025 12:51:31 PM</ReportChanged>
+  <ReportCreated>12/17/2013 11:55:16 AM</ReportCreated>
+  <ReportFile>Rack BCs.pdf</ReportFile>
+  <ReportGuid>a262a3a5cc98e972da1f682a4b4f859f</ReportGuid>
+  <ReportName>Report</ReportName>
+  <ReportUnit>Centimeters</ReportUnit>
+  <ReportVersion>2013.1.1600</ReportVersion>
+  <ScriptLanguage>CSharp</ScriptLanguage>
+  <Styles count="0" isList="true"/>
+</StiSerializer>

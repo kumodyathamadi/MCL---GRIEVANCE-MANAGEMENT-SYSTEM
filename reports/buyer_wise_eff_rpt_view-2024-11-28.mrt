@@ -1,0 +1,1309 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<StiSerializer type="Flex" version="1.02" application="StiReport">
+  <Dictionary type="Dictionary" isKey="true" Ref="1">
+    <Databases isList="true" count="1">
+      <Connection1 type="Stimulsoft.Report.Dictionary.StiMySqlDatabase" isKey="true" Ref="2">
+        <Alias>Connection1</Alias>
+        <ConnectionStringEncrypted/>
+        <Name>Connection1</Name>
+      </Connection1>
+    </Databases>
+    <DataSources isList="true" count="7">
+      <dates type="Stimulsoft.Report.Dictionary.StiMySqlSource" isKey="true" Ref="3">
+        <Alias>dates</Alias>
+        <Columns isList="true" count="4">
+          <value>from_date,System.String</value>
+          <value>to_date,System.String</value>
+          <value>days,System.Int32</value>
+          <value>buyer_id,System.String</value>
+        </Columns>
+        <CommandTimeout>30</CommandTimeout>
+        <Dictionary isRef="1"/>
+        <Name>dates</Name>
+        <NameInSource>Connection1</NameInSource>
+        <Parameters isList="true" count="0"/>
+        <SqlCommand>SELECT
+{buyer_id} as buyer_id,
+{from_date} as from_date,
+{to_date}  as to_date,
+14 as days</SqlCommand>
+      </dates>
+      <details_x002D_2024_x002D_11_x002D_20 type="Stimulsoft.Report.Dictionary.StiMySqlSource" isKey="true" Ref="4">
+        <Alias>details-2024-11-20</Alias>
+        <Columns isList="true" count="6">
+          <value>item,System.String</value>
+          <value>ALL_DESIGNS,System.Int32</value>
+          <value>CAD_AP,System.Int32</value>
+          <value>strBuyerName,System.String</value>
+          <value>strBuyerDepartmentName,System.Byte[]</value>
+          <value>de_p,System.Decimal</value>
+        </Columns>
+        <CommandTimeout>30</CommandTimeout>
+        <Dictionary isRef="1"/>
+        <Name>details-2024-11-20</Name>
+        <NameInSource>Connection1</NameInSource>
+        <Parameters isList="true" count="0"/>
+        <SqlCommand>SELECT
+all_data.strBuyerName,
+all_data.strBuyerDepartmentName,
+all_data.item,
+all_data.ALL_DESIGNS,
+all_data.CAD_AP,
+(all_data.CAD_AP/all_data.ALL_DESIGNS) AS de_p
+FROM
+(SELECT
+sts.costing_order_master.item,
+Count(sts.costing_order_master.design_reference) AS ALL_DESIGNS,
+Count(sts.tbl_cad_aprove.design_referance) AS CAD_AP,
+crm.tblmasbuyer.strBuyerName,
+crm.tblmasbuyerdepartment.strBuyerDepartmentName
+FROM
+sts.costing_order_master
+LEFT OUTER JOIN sts.tbl_cad_aprove ON sts.costing_order_master.id = sts.tbl_cad_aprove.order_id
+INNER JOIN crm.tblmasbuyer ON sts.costing_order_master.buyer_id = crm.tblmasbuyer.intBuyerId
+INNER JOIN crm.tblmasbuyerdepartment ON sts.costing_order_master.department_id = crm.tblmasbuyerdepartment.intBuyerDepartmentId
+WHERE
+DATE(
+					costing_order_master.insert_date
+			) &gt;= DATE('2024-11-01') AND
+DATE(
+				costing_order_master.insert_date
+		) &lt;= DATE('2024-11-30')
+AND crm.tblmasbuyer.strBuyerName='Asda Stores Ltd' 
+GROUP BY
+crm.tblmasbuyerdepartment.strBuyerDepartmentName)all_data</SqlCommand>
+      </details_x002D_2024_x002D_11_x002D_20>
+      <details type="Stimulsoft.Report.Dictionary.StiMySqlSource" isKey="true" Ref="5">
+        <Alias>details</Alias>
+        <Columns isList="true" count="6">
+          <value>strBuyerName,System.String</value>
+          <value>strBuyerDepartmentName,System.Byte[]</value>
+          <value>item,System.String</value>
+          <value>ALL_DESIGNS,System.Int32</value>
+          <value>CAD_AP,System.Int32</value>
+          <value>CAD_AP_P,System.Decimal</value>
+        </Columns>
+        <CommandTimeout>30</CommandTimeout>
+        <Dictionary isRef="1"/>
+        <Name>details</Name>
+        <NameInSource>Connection1</NameInSource>
+        <Parameters isList="true" count="0"/>
+        <SqlCommand>SELECT
+	ALL_DATA.strBuyerName,
+	ALL_DATA.strBuyerDepartmentName,
+	ALL_DATA.item,
+	ALL_DATA.ALL_DESIGNS,
+	IFNULL(CAD_CONF.CAD_AP, 0) AS CAD_AP,
+IFNULL(IFNULL(CAD_CONF.CAD_AP,0)/IFNULL(ALL_DATA.ALL_DESIGNS,0),0)AS CAD_AP_P 
+FROM
+	(
+		SELECT
+			sts.costing_order_master.item,
+			Count(
+				sts.costing_order_master.design_reference
+			) AS ALL_DESIGNS,
+			crm.tblmasbuyer.strBuyerName,
+			crm.tblmasbuyerdepartment.strBuyerDepartmentName
+		FROM
+			sts.costing_order_master
+		INNER JOIN crm.tblmasbuyer ON sts.costing_order_master.buyer_id = crm.tblmasbuyer.intBuyerId
+		INNER JOIN crm.tblmasbuyerdepartment ON sts.costing_order_master.department_id = crm.tblmasbuyerdepartment.intBuyerDepartmentId
+		WHERE
+			DATE(
+				costing_order_master.insert_date
+			) &gt;= DATE({from_date})
+		AND DATE(
+			costing_order_master.insert_date
+		) &lt;= DATE({to_date})
+		AND crm.tblmasbuyer.strBuyerName = 'Asda Stores Ltd'
+		GROUP BY
+			crm.tblmasbuyerdepartment.strBuyerDepartmentName
+	) ALL_DATA
+LEFT OUTER JOIN (
+	SELECT
+		sts.tbl_cad_aprove.order_id,
+		COUNT(
+				sts.tbl_cad_aprove.design_referance
+		) AS CAD_AP,
+			sts.tbl_cad_aprove.buyer,
+			sts.tbl_cad_aprove.department,
+			sts.tbl_cad_aprove.item,
+			sts.tbl_cad_aprove.`status`
+	FROM
+			sts.tbl_cad_aprove
+	WHERE
+			sts.tbl_cad_aprove.buyer =  'Asda Stores Ltd'
+	AND sts.tbl_cad_aprove.status = 'CONFIRM'
+	AND DATE(sts.tbl_cad_aprove.insert_date) &gt;= DATE({from_date})
+	AND DATE(sts.tbl_cad_aprove.insert_date) &lt;= DATE({to_date})
+	GROUP BY
+			sts.tbl_cad_aprove.buyer,
+			sts.tbl_cad_aprove.department
+) CAD_CONF ON CAD_CONF.buyer = ALL_DATA.strBuyerName
+AND CAD_CONF.department = ALL_DATA.strBuyerDepartmentName</SqlCommand>
+      </details>
+      <details_smpl type="Stimulsoft.Report.Dictionary.StiMySqlSource" isKey="true" Ref="6">
+        <Alias>details_smpl</Alias>
+        <Columns isList="true" count="5">
+          <value>buyer,System.String</value>
+          <value>department,System.String</value>
+          <value>CAD_AP,System.Int32</value>
+          <value>APP_SMPL,System.Int32</value>
+          <value>PRESENTAGFE,System.Decimal</value>
+        </Columns>
+        <CommandTimeout>30</CommandTimeout>
+        <Dictionary isRef="1"/>
+        <Name>details_smpl</Name>
+        <NameInSource>Connection1</NameInSource>
+        <Parameters isList="true" count="0"/>
+        <SqlCommand>SELECT
+CAD_CONFIRM.buyer,
+CAD_CONFIRM.department,
+IFNULL(CAD_CONFIRM.CAD_AP,0) AS CAD_AP,
+IFNULL(SMPL_CONF.APP_SMPL,0) AS APP_SMPL,
+IFNULL(IFNULL(SMPL_CONF.APP_SMPL,0)/IFNULL(CAD_CONFIRM.CAD_AP,0),0) AS PRESENTAGFE
+FROM
+(SELECT
+		sts.tbl_cad_aprove.order_id,
+		COUNT(
+				sts.tbl_cad_aprove.design_referance
+		) AS CAD_AP,
+			sts.tbl_cad_aprove.buyer,
+			sts.tbl_cad_aprove.department,
+			sts.tbl_cad_aprove.item,
+			sts.tbl_cad_aprove.`status`
+	FROM
+			sts.tbl_cad_aprove
+	WHERE
+			sts.tbl_cad_aprove.buyer = 'Asda Stores Ltd'
+	AND sts.tbl_cad_aprove.status = 'CONFIRM'
+	AND DATE(sts.tbl_cad_aprove.insert_date) &gt;= DATE({from_date})
+	AND DATE(sts.tbl_cad_aprove.insert_date) &lt;= DATE({to_date})
+	GROUP BY
+			sts.tbl_cad_aprove.buyer,
+			sts.tbl_cad_aprove.department)CAD_CONFIRM
+LEFT OUTER JOIN(
+SELECT
+sts.tbl_smpl_confirm.order_id,
+COUNT(sts.tbl_smpl_confirm.design_referance) AS APP_SMPL,
+sts.tbl_smpl_confirm.buyer,
+sts.tbl_smpl_confirm.department,
+sts.tbl_smpl_confirm.item,
+sts.tbl_smpl_confirm.`status`
+FROM
+sts.tbl_smpl_confirm
+WHERE
+			sts.tbl_smpl_confirm.buyer = 'Asda Stores Ltd'
+	AND sts.tbl_smpl_confirm.status = 'CONFIRM'
+	AND DATE(sts.tbl_smpl_confirm.insert_date) &gt;= DATE({from_date})
+	AND DATE(sts.tbl_smpl_confirm.insert_date) &lt;= DATE({to_date})
+GROUP BY
+sts.tbl_smpl_confirm.buyer,
+sts.tbl_smpl_confirm.department
+)SMPL_CONF ON SMPL_CONF.buyer = CAD_CONFIRM.buyer
+AND SMPL_CONF.department = CAD_CONFIRM.department</SqlCommand>
+      </details_smpl>
+      <all_design_referance type="Stimulsoft.Report.Dictionary.StiMySqlSource" isKey="true" Ref="7">
+        <Alias>all_design_referance</Alias>
+        <Columns isList="true" count="4">
+          <value>strBuyerName,System.String</value>
+          <value>strBuyerDepartmentName,System.Byte[]</value>
+          <value>item,System.String</value>
+          <value>ALL_DESIGNS,System.Int32</value>
+        </Columns>
+        <CommandTimeout>30</CommandTimeout>
+        <Dictionary isRef="1"/>
+        <Name>all_design_referance</Name>
+        <NameInSource>Connection1</NameInSource>
+        <Parameters isList="true" count="0"/>
+        <SqlCommand>SELECT
+	ALL_DATA.strBuyerName,
+	ALL_DATA.strBuyerDepartmentName,
+	ALL_DATA.item,
+	ALL_DATA.ALL_DESIGNS
+
+FROM
+	(
+		SELECT
+			sts.costing_order_master.item,
+			Count(
+				sts.costing_order_master.design_reference
+			) AS ALL_DESIGNS,
+			crm.tblmasbuyer.strBuyerName,
+			crm.tblmasbuyerdepartment.strBuyerDepartmentName
+		FROM
+			sts.costing_order_master
+		INNER JOIN crm.tblmasbuyer ON sts.costing_order_master.buyer_id = crm.tblmasbuyer.intBuyerId
+		INNER JOIN crm.tblmasbuyerdepartment ON sts.costing_order_master.department_id = crm.tblmasbuyerdepartment.intBuyerDepartmentId
+		WHERE
+			DATE(
+				costing_order_master.insert_date
+			) &gt;= DATE({from_date})
+		AND DATE(
+			costing_order_master.insert_date
+		) &lt;= DATE({to_date})
+		AND crm.tblmasbuyer.strBuyerName = 'Asda Stores Ltd'
+		GROUP BY
+			crm.tblmasbuyerdepartment.strBuyerDepartmentName
+	) ALL_DATA</SqlCommand>
+      </all_design_referance>
+      <all_costing_design type="Stimulsoft.Report.Dictionary.StiMySqlSource" isKey="true" Ref="8">
+        <Alias>all_costing_design</Alias>
+        <Columns isList="true" count="6">
+          <value>order_id,System.Int32</value>
+          <value>ALL_COSTING,System.Int32</value>
+          <value>buyer,System.String</value>
+          <value>department,System.String</value>
+          <value>item,System.String</value>
+          <value>status,System.String</value>
+        </Columns>
+        <CommandTimeout>30</CommandTimeout>
+        <Dictionary isRef="1"/>
+        <Name>all_costing_design</Name>
+        <NameInSource>Connection1</NameInSource>
+        <Parameters isList="true" count="0"/>
+        <SqlCommand>SELECT
+sts.tbl_costing_confirmed.order_id,
+COUNT(sts.tbl_costing_confirmed.design_referance) AS ALL_COSTING,
+sts.tbl_costing_confirmed.buyer,
+sts.tbl_costing_confirmed.department,
+sts.tbl_costing_confirmed.item,
+sts.tbl_costing_confirmed.`status`
+FROM
+sts.tbl_costing_confirmed
+WHERE
+			sts.tbl_costing_confirmed.buyer = 'Asda Stores Ltd'
+	
+	AND DATE(sts.tbl_costing_confirmed.insert_date) &gt;= DATE({from_date})
+	AND DATE(sts.tbl_costing_confirmed.insert_date) &lt;= DATE({to_date})
+GROUP BY
+sts.tbl_costing_confirmed.buyer,
+sts.tbl_costing_confirmed.department</SqlCommand>
+      </all_costing_design>
+      <order_confirm type="Stimulsoft.Report.Dictionary.StiMySqlSource" isKey="true" Ref="9">
+        <Alias>order_confirm</Alias>
+        <Columns isList="true" count="5">
+          <value>buyer,System.String</value>
+          <value>department,System.String</value>
+          <value>SMPL_APP,System.Int32</value>
+          <value>APP_COSTING,System.Int32</value>
+          <value>PRESENTAGFE,System.Decimal</value>
+        </Columns>
+        <CommandTimeout>30</CommandTimeout>
+        <Dictionary isRef="1"/>
+        <Name>order_confirm</Name>
+        <NameInSource>Connection1</NameInSource>
+        <Parameters isList="true" count="0"/>
+        <SqlCommand>SELECT
+SMPL_CONFIRM.buyer,
+SMPL_CONFIRM.department,
+IFNULL(SMPL_CONFIRM.SMPL_APP,0) AS SMPL_APP,
+IFNULL(COSTING_CONF.APP_COSTING,0) AS APP_COSTING,
+IFNULL(IFNULL(COSTING_CONF.APP_COSTING,0)/IFNULL(SMPL_CONFIRM.SMPL_APP,0),0) AS PRESENTAGFE
+FROM
+(SELECT
+		sts.tbl_smpl_confirm.order_id,
+		COUNT(
+				sts.tbl_smpl_confirm.design_referance
+		) AS SMPL_APP,
+			sts.tbl_smpl_confirm.buyer,
+			sts.tbl_smpl_confirm.department,
+			sts.tbl_smpl_confirm.item,
+			sts.tbl_smpl_confirm.`status`
+	FROM
+			sts.tbl_smpl_confirm
+	WHERE
+			sts.tbl_smpl_confirm.buyer = 'Asda Stores Ltd'
+	AND sts.tbl_smpl_confirm.status = 'CONFIRM'
+	AND DATE(sts.tbl_smpl_confirm.insert_date) &gt;= DATE({from_date})
+	AND DATE(sts.tbl_smpl_confirm.insert_date) &lt;= DATE({to_date})
+	GROUP BY
+			sts.tbl_smpl_confirm.buyer,
+			sts.tbl_smpl_confirm.department)SMPL_CONFIRM
+LEFT OUTER JOIN(
+SELECT
+sts.tbl_costing_confirmed.order_id,
+COUNT(sts.tbl_costing_confirmed.design_referance) AS APP_COSTING,
+sts.tbl_costing_confirmed.buyer,
+sts.tbl_costing_confirmed.department,
+sts.tbl_costing_confirmed.item,
+sts.tbl_costing_confirmed.`status`
+FROM
+sts.tbl_costing_confirmed
+WHERE
+			sts.tbl_costing_confirmed.buyer = 'Asda Stores Ltd'
+	AND sts.tbl_costing_confirmed.status = 'CONFIRM'
+	AND DATE(sts.tbl_costing_confirmed.insert_date) &gt;= DATE({from_date})
+	AND DATE(sts.tbl_costing_confirmed.insert_date) &lt;= DATE({to_date})
+GROUP BY
+sts.tbl_costing_confirmed.buyer,
+sts.tbl_costing_confirmed.department
+)COSTING_CONF ON COSTING_CONF.buyer = SMPL_CONFIRM.buyer
+AND COSTING_CONF.department = SMPL_CONFIRM.department</SqlCommand>
+      </order_confirm>
+    </DataSources>
+    <Relations isList="true" count="0"/>
+    <Report isRef="0"/>
+    <Variables isList="true" count="0"/>
+  </Dictionary>
+  <EngineVersion>EngineV2</EngineVersion>
+  <GlobalizationStrings isList="true" count="0"/>
+  <MetaTags isList="true" count="0"/>
+  <Pages isList="true" count="1">
+    <Page1 type="Page" isKey="true" Ref="10">
+      <Border>None;Black;2;Solid;False;4;Black</Border>
+      <Brush>Transparent</Brush>
+      <Components isList="true" count="14">
+        <PageFooterBand1 type="PageFooterBand" isKey="true" Ref="11">
+          <Brush>Transparent</Brush>
+          <ClientRectangle>0,39.21,12.8,0.8</ClientRectangle>
+          <Components isList="true" count="2">
+            <Text2 type="Text" isKey="true" Ref="12">
+              <Brush>Transparent</Brush>
+              <ClientRectangle>12,0.1,5.4,0.6</ClientRectangle>
+              <Conditions isList="true" count="0"/>
+              <Font>Arial,8</Font>
+              <HorAlignment>Center</HorAlignment>
+              <Margins>0,0,0,0</Margins>
+              <Name>Text2</Name>
+              <Page isRef="10"/>
+              <Parent isRef="11"/>
+              <Text>END LINE INSPECTION</Text>
+              <TextBrush>[184:184:184]</TextBrush>
+              <Type>Expression</Type>
+              <VertAlignment>Center</VertAlignment>
+            </Text2>
+            <Text4 type="Text" isKey="true" Ref="13">
+              <Brush>Transparent</Brush>
+              <ClientRectangle>0,0.1,5.4,0.6</ClientRectangle>
+              <Conditions isList="true" count="0"/>
+              <Font>Arial,8</Font>
+              <Guid>f84ec7d524bd3f9f207f208463fd217a</Guid>
+              <Margins>0,0,0,0</Margins>
+              <Name>Text4</Name>
+              <Page isRef="10"/>
+              <Parent isRef="11"/>
+              <Text>MIS</Text>
+              <TextBrush>[184:184:184]</TextBrush>
+              <Type>Expression</Type>
+              <VertAlignment>Center</VertAlignment>
+            </Text4>
+          </Components>
+          <Conditions isList="true" count="0"/>
+          <Name>PageFooterBand1</Name>
+          <Page isRef="10"/>
+          <Parent isRef="10"/>
+        </PageFooterBand1>
+        <Text3 type="Text" isKey="true" Ref="14">
+          <Brush>Transparent</Brush>
+          <ClientRectangle>25,39.31,2.6,0.6</ClientRectangle>
+          <Conditions isList="true" count="0"/>
+          <Font>Arial,8</Font>
+          <HorAlignment>Right</HorAlignment>
+          <Margins>0,0,0,0</Margins>
+          <Name>Text3</Name>
+          <Page isRef="10"/>
+          <Parent isRef="10"/>
+          <Text>{PageNofM}</Text>
+          <TextBrush>[184:184:184]</TextBrush>
+          <VertAlignment>Center</VertAlignment>
+        </Text3>
+        <ReportTitleBand1 type="ReportTitleBand" isKey="true" Ref="15">
+          <Brush>Transparent</Brush>
+          <ClientRectangle>0,0.4,12.8,1.8</ClientRectangle>
+          <Components isList="true" count="1">
+            <Text1 type="Text" isKey="true" Ref="16">
+              <Brush>Black</Brush>
+              <ClientRectangle>0,0,12.8,1.8</ClientRectangle>
+              <Conditions isList="true" count="0"/>
+              <Font>Verdana,8,Bold</Font>
+              <HorAlignment>Center</HorAlignment>
+              <Margins>0,0,0,0</Margins>
+              <Name>Text1</Name>
+              <Page isRef="10"/>
+              <Parent isRef="15"/>
+              <Text>DEPARTMENT WISE SUMMARY
+GENERATED ON : {Time}
+FROM : {dates.from_date}   TO : {dates.to_date}</Text>
+              <TextBrush>[184:184:184]</TextBrush>
+              <Type>Expression</Type>
+              <VertAlignment>Center</VertAlignment>
+            </Text1>
+          </Components>
+          <Conditions isList="true" count="0"/>
+          <Name>ReportTitleBand1</Name>
+          <Page isRef="10"/>
+          <Parent isRef="10"/>
+        </ReportTitleBand1>
+        <HeaderBand1 type="HeaderBand" isKey="true" Ref="17">
+          <Brush>Transparent</Brush>
+          <ClientRectangle>0,3,12.8,0.6</ClientRectangle>
+          <Components isList="true" count="1">
+            <Text5 type="Text" isKey="true" Ref="18">
+              <Border>All;Black;1;Solid;False;4;Black</Border>
+              <Brush>[228:165:48]</Brush>
+              <ClientRectangle>0,0,5,0.4</ClientRectangle>
+              <Conditions isList="true" count="0"/>
+              <Font>Arial,8,Bold</Font>
+              <HorAlignment>Center</HorAlignment>
+              <Margins>0,0,0,0</Margins>
+              <Name>Text5</Name>
+              <Page isRef="10"/>
+              <Parent isRef="17"/>
+              <Text>{details.strBuyerName}</Text>
+              <TextBrush>Black</TextBrush>
+              <Type>DataColumn</Type>
+              <VertAlignment>Center</VertAlignment>
+            </Text5>
+          </Components>
+          <Conditions isList="true" count="0"/>
+          <Name>HeaderBand1</Name>
+          <Page isRef="10"/>
+          <Parent isRef="10"/>
+        </HeaderBand1>
+        <HeaderBand2 type="HeaderBand" isKey="true" Ref="19">
+          <Brush>Transparent</Brush>
+          <ClientRectangle>0,4.4,12.8,0.8</ClientRectangle>
+          <Components isList="true" count="3">
+            <Text15 type="Text" isKey="true" Ref="20">
+              <Border>All;Black;1;Solid;False;4;Black</Border>
+              <Brush>[161:209:66]</Brush>
+              <ClientRectangle>0,0,5,0.4</ClientRectangle>
+              <Conditions isList="true" count="0"/>
+              <Font>Arial,8,Bold</Font>
+              <Guid>cd34ff7c502a8f41a4a149630b3d5bc5</Guid>
+              <Margins>0,0,0,0</Margins>
+              <Name>Text15</Name>
+              <Page isRef="10"/>
+              <Parent isRef="19"/>
+              <Text>ALL DESIGNREFERANCE</Text>
+              <TextBrush>Black</TextBrush>
+              <Type>Expression</Type>
+              <VertAlignment>Center</VertAlignment>
+            </Text15>
+            <Text30 type="Text" isKey="true" Ref="21">
+              <Border>All;Black;1;Solid;False;4;Black</Border>
+              <Brush>[152:187:215]</Brush>
+              <ClientRectangle>0,0.4,5,0.4</ClientRectangle>
+              <Conditions isList="true" count="0"/>
+              <Font>Arial,8,Bold</Font>
+              <Guid>c856bcd5fe681b4f96cc4cca7cfabc3e</Guid>
+              <HorAlignment>Center</HorAlignment>
+              <Margins>0,0,0,0</Margins>
+              <Name>Text30</Name>
+              <Page isRef="10"/>
+              <Parent isRef="19"/>
+              <Text>DEPARTMENT</Text>
+              <TextBrush>Black</TextBrush>
+              <Type>Expression</Type>
+              <VertAlignment>Center</VertAlignment>
+            </Text30>
+            <Text31 type="Text" isKey="true" Ref="22">
+              <Border>All;Black;1;Solid;False;4;Black</Border>
+              <Brush>[152:187:215]</Brush>
+              <ClientRectangle>5,0.4,3,0.4</ClientRectangle>
+              <Conditions isList="true" count="0"/>
+              <Font>Arial,8,Bold</Font>
+              <Guid>177b8528cae5901828fd4ccb21eb3b2b</Guid>
+              <HorAlignment>Center</HorAlignment>
+              <Margins>0,0,0,0</Margins>
+              <Name>Text31</Name>
+              <Page isRef="10"/>
+              <Parent isRef="19"/>
+              <Text>DESIGN REFERANCE</Text>
+              <TextBrush>Black</TextBrush>
+              <Type>Expression</Type>
+              <VertAlignment>Center</VertAlignment>
+            </Text31>
+          </Components>
+          <Conditions isList="true" count="0"/>
+          <Name>HeaderBand2</Name>
+          <Page isRef="10"/>
+          <Parent isRef="10"/>
+        </HeaderBand2>
+        <DataBand4 type="DataBand" isKey="true" Ref="23">
+          <Brush>Transparent</Brush>
+          <ClientRectangle>0,6,12.8,0.4</ClientRectangle>
+          <Components isList="true" count="2">
+            <Text32 type="Text" isKey="true" Ref="24">
+              <Border>All;Black;1;Solid;False;4;Black</Border>
+              <Brush>[198:227:140]</Brush>
+              <ClientRectangle>0,0,5,0.4</ClientRectangle>
+              <Conditions isList="true" count="0"/>
+              <Font>Arial,8,Bold</Font>
+              <Guid>432bd997e469372e71eb4cc6df236cfe</Guid>
+              <HorAlignment>Center</HorAlignment>
+              <Margins>0,0,0,0</Margins>
+              <Name>Text32</Name>
+              <Page isRef="10"/>
+              <Parent isRef="23"/>
+              <Text>{all_design_referance.strBuyerDepartmentName}</Text>
+              <TextBrush>Black</TextBrush>
+              <Type>DataColumn</Type>
+              <VertAlignment>Center</VertAlignment>
+            </Text32>
+            <Text29 type="Text" isKey="true" Ref="25">
+              <Border>All;Black;1;Solid;False;4;Black</Border>
+              <Brush>[198:227:140]</Brush>
+              <ClientRectangle>5,0,3,0.4</ClientRectangle>
+              <Conditions isList="true" count="0"/>
+              <Font>Arial,8,Bold</Font>
+              <Guid>0c4dbc6d203a8144a4604cc6df232747</Guid>
+              <HorAlignment>Center</HorAlignment>
+              <Margins>0,0,0,0</Margins>
+              <Name>Text29</Name>
+              <Page isRef="10"/>
+              <Parent isRef="23"/>
+              <Text>{all_design_referance.ALL_DESIGNS}</Text>
+              <TextBrush>Black</TextBrush>
+              <TextFormat type="NumberFormat" isKey="true" Ref="26">
+                <DecimalDigits>0</DecimalDigits>
+                <GroupSeparator></GroupSeparator>
+                <NegativePattern>1</NegativePattern>
+                <UseLocalSetting>False</UseLocalSetting>
+              </TextFormat>
+              <Type>DataColumn</Type>
+              <VertAlignment>Center</VertAlignment>
+            </Text29>
+          </Components>
+          <Conditions isList="true" count="0"/>
+          <DataSourceName>all_design_referance</DataSourceName>
+          <Filters isList="true" count="0"/>
+          <Guid>d81c71ca4636d0ecc94e4cc6df22a8c9</Guid>
+          <Name>DataBand4</Name>
+          <Page isRef="10"/>
+          <Parent isRef="10"/>
+          <Sort isList="true" count="0"/>
+        </DataBand4>
+        <HeaderBand3 type="HeaderBand" isKey="true" Ref="27">
+          <Brush>Transparent</Brush>
+          <ClientRectangle>0,7.2,12.8,0.8</ClientRectangle>
+          <Components isList="true" count="5">
+            <Text11 type="Text" isKey="true" Ref="28">
+              <Border>All;Black;1;Solid;False;4;Black</Border>
+              <Brush>[152:187:215]</Brush>
+              <ClientRectangle>7,0.4,2.8,0.4</ClientRectangle>
+              <Conditions isList="true" count="0"/>
+              <Font>Arial,8,Bold</Font>
+              <Guid>538944549f3c9128096f47fec487f854</Guid>
+              <HorAlignment>Center</HorAlignment>
+              <Margins>0,0,0,0</Margins>
+              <Name>Text11</Name>
+              <Page isRef="10"/>
+              <Parent isRef="27"/>
+              <Text>Conf  to CAD Stage</Text>
+              <TextBrush>Black</TextBrush>
+              <Type>Expression</Type>
+              <VertAlignment>Center</VertAlignment>
+            </Text11>
+            <Text10 type="Text" isKey="true" Ref="29">
+              <Border>All;Black;1;Solid;False;4;Black</Border>
+              <Brush>[152:187:215]</Brush>
+              <ClientRectangle>5,0.4,2,0.4</ClientRectangle>
+              <Conditions isList="true" count="0"/>
+              <Font>Arial,8,Bold</Font>
+              <Guid>ee80a738f0a104d5616c47ffee2dbdcd</Guid>
+              <HorAlignment>Center</HorAlignment>
+              <Margins>0,0,0,0</Margins>
+              <Name>Text10</Name>
+              <Page isRef="10"/>
+              <Parent isRef="27"/>
+              <Text>Total Devs</Text>
+              <TextBrush>Black</TextBrush>
+              <Type>Expression</Type>
+              <VertAlignment>Center</VertAlignment>
+            </Text10>
+            <Text12 type="Text" isKey="true" Ref="30">
+              <Border>All;Black;1;Solid;False;4;Black</Border>
+              <Brush>[152:187:215]</Brush>
+              <ClientRectangle>0,0.4,5,0.4</ClientRectangle>
+              <Conditions isList="true" count="0"/>
+              <Font>Arial,8,Bold</Font>
+              <Guid>5a8211b7f632db83ab2448024f1f4312</Guid>
+              <HorAlignment>Center</HorAlignment>
+              <Margins>0,0,0,0</Margins>
+              <Name>Text12</Name>
+              <Page isRef="10"/>
+              <Parent isRef="27"/>
+              <Text>Department</Text>
+              <TextBrush>Black</TextBrush>
+              <Type>Expression</Type>
+              <VertAlignment>Center</VertAlignment>
+            </Text12>
+            <Text14 type="Text" isKey="true" Ref="31">
+              <Border>All;Black;1;Solid;False;4;Black</Border>
+              <Brush>[152:187:215]</Brush>
+              <ClientRectangle>9.8,0.4,3,0.4</ClientRectangle>
+              <Conditions isList="true" count="0"/>
+              <Font>Arial,8,Bold</Font>
+              <Guid>f62414db8178af1ac1344803a2465b24</Guid>
+              <HorAlignment>Center</HorAlignment>
+              <Margins>0,0,0,0</Margins>
+              <Name>Text14</Name>
+              <Page isRef="10"/>
+              <Parent isRef="27"/>
+              <Text>%</Text>
+              <TextBrush>Black</TextBrush>
+              <Type>Expression</Type>
+              <VertAlignment>Center</VertAlignment>
+            </Text14>
+            <Text16 type="Text" isKey="true" Ref="32">
+              <Border>All;Black;1;Solid;False;4;Black</Border>
+              <Brush>[161:209:66]</Brush>
+              <ClientRectangle>0,0,5,0.4</ClientRectangle>
+              <Conditions isList="true" count="0"/>
+              <Font>Arial,8,Bold</Font>
+              <Guid>6c3941561902dab4096c4cc66bfce92f</Guid>
+              <Margins>0,0,0,0</Margins>
+              <Name>Text16</Name>
+              <Page isRef="10"/>
+              <Parent isRef="27"/>
+              <Text>Selection to CAD</Text>
+              <TextBrush>Black</TextBrush>
+              <Type>Expression</Type>
+              <VertAlignment>Center</VertAlignment>
+            </Text16>
+          </Components>
+          <Conditions isList="true" count="0"/>
+          <Guid>5f03555eb10188cfab6447fe072accec</Guid>
+          <Name>HeaderBand3</Name>
+          <Page isRef="10"/>
+          <Parent isRef="10"/>
+        </HeaderBand3>
+        <DataBand1 type="DataBand" isKey="true" Ref="33">
+          <Brush>Transparent</Brush>
+          <ClientRectangle>0,8.8,12.8,0.4</ClientRectangle>
+          <Components isList="true" count="4">
+            <Text7 type="Text" isKey="true" Ref="34">
+              <Border>All;Black;1;Solid;False;4;Black</Border>
+              <Brush>[198:227:140]</Brush>
+              <ClientRectangle>0,0,5,0.4</ClientRectangle>
+              <Conditions isList="true" count="0"/>
+              <Font>Arial,8,Bold</Font>
+              <Guid>c9fe22fd27710e6e92cd47f4b13e7aba</Guid>
+              <HorAlignment>Center</HorAlignment>
+              <Margins>0,0,0,0</Margins>
+              <Name>Text7</Name>
+              <Page isRef="10"/>
+              <Parent isRef="33"/>
+              <Text>{details.strBuyerDepartmentName}</Text>
+              <TextBrush>Black</TextBrush>
+              <Type>DataColumn</Type>
+              <VertAlignment>Center</VertAlignment>
+            </Text7>
+            <Text8 type="Text" isKey="true" Ref="35">
+              <Border>All;Black;1;Solid;False;4;Black</Border>
+              <Brush>[198:227:140]</Brush>
+              <ClientRectangle>9.8,0,3,0.4</ClientRectangle>
+              <Conditions isList="true" count="0"/>
+              <Font>Arial,8,Bold</Font>
+              <Guid>6d4ecccba6b94f4d568c47f6dc54c473</Guid>
+              <HorAlignment>Center</HorAlignment>
+              <Margins>0,0,0,0</Margins>
+              <Name>Text8</Name>
+              <Page isRef="10"/>
+              <Parent isRef="33"/>
+              <Text>{details.CAD_AP_P}</Text>
+              <TextBrush>Black</TextBrush>
+              <TextFormat type="PercentageFormat" isKey="true" Ref="36">
+                <DecimalDigits>1</DecimalDigits>
+                <GroupSeparator></GroupSeparator>
+                <NegativePattern>1</NegativePattern>
+                <PositivePattern>1</PositivePattern>
+                <Symbol>%</Symbol>
+                <UseLocalSetting>False</UseLocalSetting>
+              </TextFormat>
+              <Type>DataColumn</Type>
+              <VertAlignment>Center</VertAlignment>
+            </Text8>
+            <Text9 type="Text" isKey="true" Ref="37">
+              <Border>All;Black;1;Solid;False;4;Black</Border>
+              <Brush>[198:227:140]</Brush>
+              <ClientRectangle>5,0,2,0.4</ClientRectangle>
+              <Conditions isList="true" count="0"/>
+              <Font>Arial,8,Bold</Font>
+              <Guid>33a0ff68fd34354cac8647fd1c989212</Guid>
+              <HorAlignment>Center</HorAlignment>
+              <Margins>0,0,0,0</Margins>
+              <Name>Text9</Name>
+              <Page isRef="10"/>
+              <Parent isRef="33"/>
+              <Text>{details.ALL_DESIGNS}</Text>
+              <TextBrush>Black</TextBrush>
+              <TextFormat type="NumberFormat" isKey="true" Ref="38">
+                <DecimalDigits>0</DecimalDigits>
+                <GroupSeparator></GroupSeparator>
+                <NegativePattern>1</NegativePattern>
+                <UseLocalSetting>False</UseLocalSetting>
+              </TextFormat>
+              <Type>Expression</Type>
+              <VertAlignment>Center</VertAlignment>
+            </Text9>
+            <Text13 type="Text" isKey="true" Ref="39">
+              <Border>All;Black;1;Solid;False;4;Black</Border>
+              <Brush>[198:227:140]</Brush>
+              <ClientRectangle>7,0,2.8,0.4</ClientRectangle>
+              <Conditions isList="true" count="0"/>
+              <Font>Arial,8,Bold</Font>
+              <Guid>0df9cd6d8781fc97faa948034c606b13</Guid>
+              <HorAlignment>Center</HorAlignment>
+              <Margins>0,0,0,0</Margins>
+              <Name>Text13</Name>
+              <Page isRef="10"/>
+              <Parent isRef="33"/>
+              <Text>{details.CAD_AP}</Text>
+              <TextBrush>Black</TextBrush>
+              <TextFormat type="NumberFormat" isKey="true" Ref="40">
+                <DecimalDigits>0</DecimalDigits>
+                <GroupSeparator></GroupSeparator>
+                <NegativePattern>1</NegativePattern>
+                <UseLocalSetting>False</UseLocalSetting>
+              </TextFormat>
+              <Type>DataColumn</Type>
+              <VertAlignment>Center</VertAlignment>
+            </Text13>
+          </Components>
+          <Conditions isList="true" count="0"/>
+          <DataSourceName>details</DataSourceName>
+          <Filters isList="true" count="0"/>
+          <Name>DataBand1</Name>
+          <Page isRef="10"/>
+          <Parent isRef="10"/>
+          <Sort isList="true" count="0"/>
+        </DataBand1>
+        <FooterBand4 type="FooterBand" isKey="true" Ref="41">
+          <Brush>Transparent</Brush>
+          <ClientRectangle>0,10,12.8,1</ClientRectangle>
+          <Components isList="true" count="5">
+            <Text23 type="Text" isKey="true" Ref="42">
+              <Border>All;Black;1;Solid;False;4;Black</Border>
+              <Brush>[161:209:66]</Brush>
+              <ClientRectangle>0,0.2,5,0.4</ClientRectangle>
+              <Conditions isList="true" count="0"/>
+              <Font>Arial,8,Bold</Font>
+              <Guid>50111da33a85eb0644a9497a58e8ddf2</Guid>
+              <Margins>0,0,0,0</Margins>
+              <Name>Text23</Name>
+              <Page isRef="10"/>
+              <Parent isRef="41"/>
+              <Text>CAD To Sample Stage</Text>
+              <TextBrush>Black</TextBrush>
+              <Type>Expression</Type>
+              <VertAlignment>Center</VertAlignment>
+            </Text23>
+            <Text24 type="Text" isKey="true" Ref="43">
+              <Border>All;Black;1;Solid;False;4;Black</Border>
+              <Brush>[152:187:215]</Brush>
+              <ClientRectangle>5,0.6,2,0.4</ClientRectangle>
+              <Conditions isList="true" count="0"/>
+              <Font>Arial,8,Bold</Font>
+              <Guid>a262fcca7e7991d0f1f64cbfe8cfdf8c</Guid>
+              <HorAlignment>Center</HorAlignment>
+              <Margins>0,0,0,0</Margins>
+              <Name>Text24</Name>
+              <Page isRef="10"/>
+              <Parent isRef="41"/>
+              <Text>CAD APPROVE</Text>
+              <TextBrush>Black</TextBrush>
+              <Type>Expression</Type>
+              <VertAlignment>Center</VertAlignment>
+            </Text24>
+            <Text25 type="Text" isKey="true" Ref="44">
+              <Border>All;Black;1;Solid;False;4;Black</Border>
+              <Brush>[152:187:215]</Brush>
+              <ClientRectangle>7,0.6,2.8,0.4</ClientRectangle>
+              <Conditions isList="true" count="0"/>
+              <Font>Arial,8,Bold</Font>
+              <Guid>c7a469ec43047498a8bd4cc09d791ef7</Guid>
+              <HorAlignment>Center</HorAlignment>
+              <Margins>0,0,0,0</Margins>
+              <Name>Text25</Name>
+              <Page isRef="10"/>
+              <Parent isRef="41"/>
+              <Text>CONF TO SAMPLE</Text>
+              <TextBrush>Black</TextBrush>
+              <Type>Expression</Type>
+              <VertAlignment>Center</VertAlignment>
+            </Text25>
+            <Text26 type="Text" isKey="true" Ref="45">
+              <Border>All;Black;1;Solid;False;4;Black</Border>
+              <Brush>[152:187:215]</Brush>
+              <ClientRectangle>0,0.6,5,0.4</ClientRectangle>
+              <Conditions isList="true" count="0"/>
+              <Font>Arial,8,Bold</Font>
+              <Guid>03d9341991528abba6c94cc17ed0ed12</Guid>
+              <HorAlignment>Center</HorAlignment>
+              <Margins>0,0,0,0</Margins>
+              <Name>Text26</Name>
+              <Page isRef="10"/>
+              <Parent isRef="41"/>
+              <Text>DEPARTMENT</Text>
+              <TextBrush>Black</TextBrush>
+              <Type>Expression</Type>
+              <VertAlignment>Center</VertAlignment>
+            </Text26>
+            <Text27 type="Text" isKey="true" Ref="46">
+              <Border>All;Black;1;Solid;False;4;Black</Border>
+              <Brush>[152:187:215]</Brush>
+              <ClientRectangle>9.8,0.6,3,0.4</ClientRectangle>
+              <Conditions isList="true" count="0"/>
+              <Font>Arial,8,Bold</Font>
+              <Guid>d7f281c86729ff75f71c4cc2e95a20d7</Guid>
+              <HorAlignment>Center</HorAlignment>
+              <Margins>0,0,0,0</Margins>
+              <Name>Text27</Name>
+              <Page isRef="10"/>
+              <Parent isRef="41"/>
+              <Text>%</Text>
+              <TextBrush>Black</TextBrush>
+              <Type>Expression</Type>
+              <VertAlignment>Center</VertAlignment>
+            </Text27>
+          </Components>
+          <Conditions isList="true" count="0"/>
+          <Guid>2b3c4cf12c451b519386497a58e867e0</Guid>
+          <Name>FooterBand4</Name>
+          <Page isRef="10"/>
+          <Parent isRef="10"/>
+        </FooterBand4>
+        <DataBand3 type="DataBand" isKey="true" Ref="47">
+          <Brush>Transparent</Brush>
+          <ClientRectangle>0,11.8,12.8,0.4</ClientRectangle>
+          <Components isList="true" count="4">
+            <Text20 type="Text" isKey="true" Ref="48">
+              <Border>All;Black;1;Solid;False;4;Black</Border>
+              <Brush>[198:227:140]</Brush>
+              <ClientRectangle>0,0,5,0.4</ClientRectangle>
+              <Conditions isList="true" count="0"/>
+              <Font>Arial,8,Bold</Font>
+              <Guid>c10b5c4211baee84918b49671bf60aec</Guid>
+              <HorAlignment>Center</HorAlignment>
+              <Margins>0,0,0,0</Margins>
+              <Name>Text20</Name>
+              <Page isRef="10"/>
+              <Parent isRef="47"/>
+              <Text>{details_smpl.department}</Text>
+              <TextBrush>Black</TextBrush>
+              <Type>DataColumn</Type>
+              <VertAlignment>Center</VertAlignment>
+            </Text20>
+            <Text6 type="Text" isKey="true" Ref="49">
+              <Border>All;Black;1;Solid;False;4;Black</Border>
+              <Brush>[198:227:140]</Brush>
+              <ClientRectangle>9.8,0,3,0.4</ClientRectangle>
+              <Conditions isList="true" count="0"/>
+              <Font>Arial,8,Bold</Font>
+              <Guid>3829327d3c6a274dc58949671bf6c715</Guid>
+              <HorAlignment>Center</HorAlignment>
+              <Margins>0,0,0,0</Margins>
+              <Name>Text6</Name>
+              <Page isRef="10"/>
+              <Parent isRef="47"/>
+              <Text>{details_smpl.PRESENTAGFE}</Text>
+              <TextBrush>Black</TextBrush>
+              <TextFormat type="PercentageFormat" isKey="true" Ref="50">
+                <DecimalDigits>1</DecimalDigits>
+                <GroupSeparator></GroupSeparator>
+                <NegativePattern>1</NegativePattern>
+                <PositivePattern>1</PositivePattern>
+                <Symbol>%</Symbol>
+                <UseLocalSetting>False</UseLocalSetting>
+              </TextFormat>
+              <Type>DataColumn</Type>
+              <VertAlignment>Center</VertAlignment>
+            </Text6>
+            <Text17 type="Text" isKey="true" Ref="51">
+              <Border>All;Black;1;Solid;False;4;Black</Border>
+              <Brush>[198:227:140]</Brush>
+              <ClientRectangle>5,0,2,0.4</ClientRectangle>
+              <Conditions isList="true" count="0"/>
+              <Font>Arial,8,Bold</Font>
+              <Guid>89dee7491d7dfb21b11e49671bf6ff79</Guid>
+              <HorAlignment>Center</HorAlignment>
+              <Margins>0,0,0,0</Margins>
+              <Name>Text17</Name>
+              <Page isRef="10"/>
+              <Parent isRef="47"/>
+              <Text>{details_smpl.CAD_AP}</Text>
+              <TextBrush>Black</TextBrush>
+              <TextFormat type="NumberFormat" isKey="true" Ref="52">
+                <DecimalDigits>0</DecimalDigits>
+                <GroupSeparator></GroupSeparator>
+                <NegativePattern>1</NegativePattern>
+                <UseLocalSetting>False</UseLocalSetting>
+              </TextFormat>
+              <Type>DataColumn</Type>
+              <VertAlignment>Center</VertAlignment>
+            </Text17>
+            <Text18 type="Text" isKey="true" Ref="53">
+              <Border>All;Black;1;Solid;False;4;Black</Border>
+              <Brush>[198:227:140]</Brush>
+              <ClientRectangle>7,0,2.8,0.4</ClientRectangle>
+              <Conditions isList="true" count="0"/>
+              <Font>Arial,8,Bold</Font>
+              <Guid>556988edf66bbe6c879049671bf6b6ce</Guid>
+              <HorAlignment>Center</HorAlignment>
+              <Margins>0,0,0,0</Margins>
+              <Name>Text18</Name>
+              <Page isRef="10"/>
+              <Parent isRef="47"/>
+              <Text>{details_smpl.APP_SMPL}</Text>
+              <TextBrush>Black</TextBrush>
+              <TextFormat type="NumberFormat" isKey="true" Ref="54">
+                <DecimalDigits>0</DecimalDigits>
+                <GroupSeparator></GroupSeparator>
+                <NegativePattern>1</NegativePattern>
+                <UseLocalSetting>False</UseLocalSetting>
+              </TextFormat>
+              <Type>DataColumn</Type>
+              <VertAlignment>Center</VertAlignment>
+            </Text18>
+          </Components>
+          <Conditions isList="true" count="0"/>
+          <DataSourceName>details_smpl</DataSourceName>
+          <Filters isList="true" count="0"/>
+          <Guid>10e42f6c2f252c5ea12349671bf6b470</Guid>
+          <Name>DataBand3</Name>
+          <Page isRef="10"/>
+          <Parent isRef="10"/>
+          <Sort isList="true" count="0"/>
+        </DataBand3>
+        <FooterBand2 type="FooterBand" isKey="true" Ref="55">
+          <Brush>Transparent</Brush>
+          <ClientRectangle>0,13,12.8,1</ClientRectangle>
+          <Components isList="true" count="3">
+            <Text19 type="Text" isKey="true" Ref="56">
+              <Border>All;Black;1;Solid;False;4;Black</Border>
+              <Brush>[161:209:66]</Brush>
+              <ClientRectangle>0,0.2,5,0.4</ClientRectangle>
+              <Conditions isList="true" count="0"/>
+              <Font>Arial,8,Bold</Font>
+              <Guid>07fe6e36e334069b3a254cb4502f65ca</Guid>
+              <Margins>0,0,0,0</Margins>
+              <Name>Text19</Name>
+              <Page isRef="10"/>
+              <Parent isRef="55"/>
+              <Text>SampleTo Costing Stage</Text>
+              <TextBrush>Black</TextBrush>
+              <Type>Expression</Type>
+              <VertAlignment>Center</VertAlignment>
+            </Text19>
+            <Text35 type="Text" isKey="true" Ref="57">
+              <Border>All;Black;1;Solid;False;4;Black</Border>
+              <Brush>[152:187:215]</Brush>
+              <ClientRectangle>0,0.6,5,0.4</ClientRectangle>
+              <Conditions isList="true" count="0"/>
+              <Font>Arial,8,Bold</Font>
+              <Guid>d88efc034df446de41304cd0cb1a3fa1</Guid>
+              <HorAlignment>Center</HorAlignment>
+              <Margins>0,0,0,0</Margins>
+              <Name>Text35</Name>
+              <Page isRef="10"/>
+              <Parent isRef="55"/>
+              <Text>DEPARTMENT</Text>
+              <TextBrush>Black</TextBrush>
+              <Type>Expression</Type>
+              <VertAlignment>Center</VertAlignment>
+            </Text35>
+            <Text37 type="Text" isKey="true" Ref="58">
+              <Border>All;Black;1;Solid;False;4;Black</Border>
+              <Brush>[152:187:215]</Brush>
+              <ClientRectangle>5,0.6,2.6,0.4</ClientRectangle>
+              <Conditions isList="true" count="0"/>
+              <Font>Arial,8,Bold</Font>
+              <Guid>3ba0b39f4baf2c6968344cd4a0754efc</Guid>
+              <HorAlignment>Center</HorAlignment>
+              <Margins>0,0,0,0</Margins>
+              <Name>Text37</Name>
+              <Page isRef="10"/>
+              <Parent isRef="55"/>
+              <Text>ALL COSTING DR</Text>
+              <TextBrush>Black</TextBrush>
+              <Type>Expression</Type>
+              <VertAlignment>Center</VertAlignment>
+            </Text37>
+          </Components>
+          <Conditions isList="true" count="0"/>
+          <Guid>09900d3d3da5afef4a8a4cb4502f96a7</Guid>
+          <Name>FooterBand2</Name>
+          <Page isRef="10"/>
+          <Parent isRef="10"/>
+        </FooterBand2>
+        <DataBand5 type="DataBand" isKey="true" Ref="59">
+          <Brush>Transparent</Brush>
+          <ClientRectangle>0,14.8,12.8,0.4</ClientRectangle>
+          <Components isList="true" count="2">
+            <Text39 type="Text" isKey="true" Ref="60">
+              <Border>All;Black;1;Solid;False;4;Black</Border>
+              <Brush>[198:227:140]</Brush>
+              <ClientRectangle>0,0,5,0.4</ClientRectangle>
+              <Conditions isList="true" count="0"/>
+              <Font>Arial,8,Bold</Font>
+              <Guid>03f64fa8cf5d872f364d4cd41e08352a</Guid>
+              <HorAlignment>Center</HorAlignment>
+              <Margins>0,0,0,0</Margins>
+              <Name>Text39</Name>
+              <Page isRef="10"/>
+              <Parent isRef="59"/>
+              <Text>{all_costing_design.department}</Text>
+              <TextBrush>Black</TextBrush>
+              <Type>DataColumn</Type>
+              <VertAlignment>Center</VertAlignment>
+            </Text39>
+            <Text36 type="Text" isKey="true" Ref="61">
+              <Border>All;Black;1;Solid;False;4;Black</Border>
+              <Brush>[198:227:140]</Brush>
+              <ClientRectangle>5,0,2.6,0.4</ClientRectangle>
+              <Conditions isList="true" count="0"/>
+              <Font>Arial,8,Bold</Font>
+              <Guid>83f9162928cf1ed9e2594cd41e08056a</Guid>
+              <HorAlignment>Center</HorAlignment>
+              <Margins>0,0,0,0</Margins>
+              <Name>Text36</Name>
+              <Page isRef="10"/>
+              <Parent isRef="59"/>
+              <Text>{all_costing_design.ALL_COSTING}</Text>
+              <TextBrush>Black</TextBrush>
+              <TextFormat type="NumberFormat" isKey="true" Ref="62">
+                <DecimalDigits>0</DecimalDigits>
+                <GroupSeparator></GroupSeparator>
+                <NegativePattern>1</NegativePattern>
+                <UseLocalSetting>False</UseLocalSetting>
+              </TextFormat>
+              <Type>DataColumn</Type>
+              <VertAlignment>Center</VertAlignment>
+            </Text36>
+          </Components>
+          <Conditions isList="true" count="0"/>
+          <DataSourceName>all_costing_design</DataSourceName>
+          <Filters isList="true" count="0"/>
+          <Guid>de8d97c9652d2c19015a4cd41e08ee49</Guid>
+          <Name>DataBand5</Name>
+          <Page isRef="10"/>
+          <Parent isRef="10"/>
+          <Sort isList="true" count="0"/>
+        </DataBand5>
+        <FooterBand8 type="FooterBand" isKey="true" Ref="63">
+          <Brush>Transparent</Brush>
+          <ClientRectangle>0,16,12.8,1</ClientRectangle>
+          <Components isList="true" count="5">
+            <Text45 type="Text" isKey="true" Ref="64">
+              <Border>All;Black;1;Solid;False;4;Black</Border>
+              <Brush>[161:209:66]</Brush>
+              <ClientRectangle>0,0.2,5,0.4</ClientRectangle>
+              <Conditions isList="true" count="0"/>
+              <Font>Arial,8,Bold</Font>
+              <Guid>12a374aff0010071a6694cd757905ef7</Guid>
+              <Margins>0,0,0,0</Margins>
+              <Name>Text45</Name>
+              <Page isRef="10"/>
+              <Parent isRef="63"/>
+              <Text>Order Confermation</Text>
+              <TextBrush>Black</TextBrush>
+              <Type>Expression</Type>
+              <VertAlignment>Center</VertAlignment>
+            </Text45>
+            <Text41 type="Text" isKey="true" Ref="65">
+              <Border>All;Black;1;Solid;False;4;Black</Border>
+              <Brush>[152:187:215]</Brush>
+              <ClientRectangle>0,0.6,5,0.4</ClientRectangle>
+              <Conditions isList="true" count="0"/>
+              <Font>Arial,8,Bold</Font>
+              <Guid>f34be297f1a74bade1884cd75790a649</Guid>
+              <HorAlignment>Center</HorAlignment>
+              <Margins>0,0,0,0</Margins>
+              <Name>Text41</Name>
+              <Page isRef="10"/>
+              <Parent isRef="63"/>
+              <Text>DEPARTMENT</Text>
+              <TextBrush>Black</TextBrush>
+              <Type>Expression</Type>
+              <VertAlignment>Center</VertAlignment>
+            </Text41>
+            <Text43 type="Text" isKey="true" Ref="66">
+              <Border>All;Black;1;Solid;False;4;Black</Border>
+              <Brush>[152:187:215]</Brush>
+              <ClientRectangle>5,0.6,2.4,0.4</ClientRectangle>
+              <Conditions isList="true" count="0"/>
+              <Font>Arial,8,Bold</Font>
+              <Guid>cf750acd3abefa879c5f4cd757900c10</Guid>
+              <HorAlignment>Center</HorAlignment>
+              <Margins>0,0,0,0</Margins>
+              <Name>Text43</Name>
+              <Page isRef="10"/>
+              <Parent isRef="63"/>
+              <Text>CONF TO SMPL</Text>
+              <TextBrush>Black</TextBrush>
+              <Type>Expression</Type>
+              <VertAlignment>Center</VertAlignment>
+            </Text43>
+            <Text46 type="Text" isKey="true" Ref="67">
+              <Border>All;Black;1;Solid;False;4;Black</Border>
+              <Brush>[152:187:215]</Brush>
+              <ClientRectangle>7.4,0.6,3,0.4</ClientRectangle>
+              <Conditions isList="true" count="0"/>
+              <Font>Arial,8,Bold</Font>
+              <Guid>5fcfc99b4b4046d0bc4b4cd891506386</Guid>
+              <HorAlignment>Center</HorAlignment>
+              <Margins>0,0,0,0</Margins>
+              <Name>Text46</Name>
+              <Page isRef="10"/>
+              <Parent isRef="63"/>
+              <Text>CONF TO ORDER</Text>
+              <TextBrush>Black</TextBrush>
+              <Type>Expression</Type>
+              <VertAlignment>Center</VertAlignment>
+            </Text46>
+            <Text47 type="Text" isKey="true" Ref="68">
+              <Border>All;Black;1;Solid;False;4;Black</Border>
+              <Brush>[152:187:215]</Brush>
+              <ClientRectangle>10.4,0.6,2.4,0.4</ClientRectangle>
+              <Conditions isList="true" count="0"/>
+              <Font>Arial,8,Bold</Font>
+              <Guid>0d570cc77bd5936fcf374cd972781263</Guid>
+              <HorAlignment>Center</HorAlignment>
+              <Margins>0,0,0,0</Margins>
+              <Name>Text47</Name>
+              <Page isRef="10"/>
+              <Parent isRef="63"/>
+              <Text>%</Text>
+              <TextBrush>Black</TextBrush>
+              <Type>Expression</Type>
+              <VertAlignment>Center</VertAlignment>
+            </Text47>
+          </Components>
+          <Conditions isList="true" count="0"/>
+          <Guid>2208b27ea2f47c4a4a4e4cd75790447e</Guid>
+          <Name>FooterBand8</Name>
+          <Page isRef="10"/>
+          <Parent isRef="10"/>
+        </FooterBand8>
+        <DataBand6 type="DataBand" isKey="true" Ref="69">
+          <Brush>Transparent</Brush>
+          <ClientRectangle>0,17.8,12.8,0.4</ClientRectangle>
+          <Components isList="true" count="4">
+            <Text49 type="Text" isKey="true" Ref="70">
+              <Border>All;Black;1;Solid;False;4;Black</Border>
+              <Brush>[198:227:140]</Brush>
+              <ClientRectangle>0,0,5,0.4</ClientRectangle>
+              <Conditions isList="true" count="0"/>
+              <Font>Arial,8,Bold</Font>
+              <Guid>02e10d41d402f4ba16c44cda8ca8504e</Guid>
+              <HorAlignment>Center</HorAlignment>
+              <Margins>0,0,0,0</Margins>
+              <Name>Text49</Name>
+              <Page isRef="10"/>
+              <Parent isRef="69"/>
+              <Text>{order_confirm.department}</Text>
+              <TextBrush>Black</TextBrush>
+              <Type>DataColumn</Type>
+              <VertAlignment>Center</VertAlignment>
+            </Text49>
+            <Text44 type="Text" isKey="true" Ref="71">
+              <Border>All;Black;1;Solid;False;4;Black</Border>
+              <Brush>[198:227:140]</Brush>
+              <ClientRectangle>5,0,2.4,0.4</ClientRectangle>
+              <Conditions isList="true" count="0"/>
+              <Font>Arial,8,Bold</Font>
+              <Guid>7d64c3582ad96f71332b4cda8ca80396</Guid>
+              <HorAlignment>Center</HorAlignment>
+              <Margins>0,0,0,0</Margins>
+              <Name>Text44</Name>
+              <Page isRef="10"/>
+              <Parent isRef="69"/>
+              <Text>{order_confirm.SMPL_APP}</Text>
+              <TextBrush>Black</TextBrush>
+              <TextFormat type="NumberFormat" isKey="true" Ref="72">
+                <DecimalDigits>0</DecimalDigits>
+                <GroupSeparator></GroupSeparator>
+                <NegativePattern>1</NegativePattern>
+                <UseLocalSetting>False</UseLocalSetting>
+              </TextFormat>
+              <Type>DataColumn</Type>
+              <VertAlignment>Center</VertAlignment>
+            </Text44>
+            <Text50 type="Text" isKey="true" Ref="73">
+              <Border>All;Black;1;Solid;False;4;Black</Border>
+              <Brush>[198:227:140]</Brush>
+              <ClientRectangle>7.4,0,3,0.4</ClientRectangle>
+              <Conditions isList="true" count="0"/>
+              <Font>Arial,8,Bold</Font>
+              <Guid>6febf5b18a05274610014cdc161d2a8d</Guid>
+              <HorAlignment>Center</HorAlignment>
+              <Margins>0,0,0,0</Margins>
+              <Name>Text50</Name>
+              <Page isRef="10"/>
+              <Parent isRef="69"/>
+              <Text>{order_confirm.APP_COSTING}</Text>
+              <TextBrush>Black</TextBrush>
+              <TextFormat type="NumberFormat" isKey="true" Ref="74">
+                <DecimalDigits>0</DecimalDigits>
+                <GroupSeparator></GroupSeparator>
+                <NegativePattern>1</NegativePattern>
+                <UseLocalSetting>False</UseLocalSetting>
+              </TextFormat>
+              <Type>DataColumn</Type>
+              <VertAlignment>Center</VertAlignment>
+            </Text50>
+            <Text51 type="Text" isKey="true" Ref="75">
+              <Border>All;Black;1;Solid;False;4;Black</Border>
+              <Brush>[198:227:140]</Brush>
+              <ClientRectangle>10.4,0,2.4,0.4</ClientRectangle>
+              <Conditions isList="true" count="0"/>
+              <Font>Arial,8,Bold</Font>
+              <Guid>e390c040b8d6f1a4ad524cdc6896f596</Guid>
+              <HorAlignment>Center</HorAlignment>
+              <Margins>0,0,0,0</Margins>
+              <Name>Text51</Name>
+              <Page isRef="10"/>
+              <Parent isRef="69"/>
+              <Text>{order_confirm.PRESENTAGFE}</Text>
+              <TextBrush>Black</TextBrush>
+              <TextFormat type="PercentageFormat" isKey="true" Ref="76">
+                <DecimalDigits>0</DecimalDigits>
+                <GroupSeparator></GroupSeparator>
+                <NegativePattern>1</NegativePattern>
+                <PositivePattern>1</PositivePattern>
+                <Symbol>%</Symbol>
+                <UseLocalSetting>False</UseLocalSetting>
+              </TextFormat>
+              <Type>DataColumn</Type>
+              <VertAlignment>Center</VertAlignment>
+            </Text51>
+          </Components>
+          <Conditions isList="true" count="0"/>
+          <DataSourceName>order_confirm</DataSourceName>
+          <Filters isList="true" count="0"/>
+          <Guid>e6ad749f969efda87cb24cda8ca8883f</Guid>
+          <Name>DataBand6</Name>
+          <Page isRef="10"/>
+          <Parent isRef="10"/>
+          <Sort isList="true" count="0"/>
+        </DataBand6>
+      </Components>
+      <Conditions isList="true" count="0"/>
+      <Guid>e1b6cc3ec277920abb1c20808611ba51</Guid>
+      <Margins>1,1,1,1</Margins>
+      <Name>Page1</Name>
+      <PageHeight>42.01</PageHeight>
+      <PageWidth>14.8</PageWidth>
+      <PaperSize>A3</PaperSize>
+      <Report isRef="0"/>
+      <Watermark type="Stimulsoft.Report.Components.StiWatermark" isKey="true" Ref="77">
+        <Font>Arial,100</Font>
+        <TextBrush>[50:0:0:0]</TextBrush>
+      </Watermark>
+    </Page1>
+  </Pages>
+  <PrinterSettings type="Stimulsoft.Report.Print.StiPrinterSettings" isKey="true" Ref="78"/>
+  <ReportAlias>Report</ReportAlias>
+  <ReportChanged>11/21/2024 10:03:06 AM</ReportChanged>
+  <ReportCreated>04/02/2014 09:04:25 AM</ReportCreated>
+  <ReportFile>C:\Users\user\Desktop\line_in_audit.mrt</ReportFile>
+  <ReportGuid>b5994eea8daeb3159ce64cfec86a0400</ReportGuid>
+  <ReportName>Report</ReportName>
+  <ReportUnit>Centimeters</ReportUnit>
+  <ReportVersion>2013.1.1600</ReportVersion>
+  <ScriptLanguage>CSharp</ScriptLanguage>
+  <Styles isList="true" count="0"/>
+</StiSerializer>
